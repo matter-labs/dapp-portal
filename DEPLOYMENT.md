@@ -40,16 +40,18 @@ After deployment to staging:
 
 Once changes in staging are validated:
 
-- A **manual trigger** initiates the production deployment workflow via the `Deploy Package to Production` workflow.
-  - This ensures that no changes are deployed to production without explicit approval.
-- The production deployment:
-  - Builds and deploys the application to the live environment.
-  - Utilizes the `live` channel in the Firebase project `zksync-dapp-wallet-v2`.
+- A maintainer starts the `Deploy Package to Production` workflow **from `main`** and enters the release tag (e.g. `v1.49.0`).
+- The workflow checks that the tag is a release tag (`vMAJOR.MINOR.PATCH`) and that its commit is on `main`. Otherwise it stops.
+- It builds that commit, then waits in the `production` GitHub environment. A required reviewer who is not the person who started the run must approve it.
+- The deploy job signs in to Google Cloud with a short-lived Workload Identity Federation token. That identity accepts runs on `main` only. There is no stored hosting key.
+- It deploys to the `live` channel of the `web` target in the Firebase project `zksync-dapp-wallet-v2`.
 
-**Hotfixes**: Urgent fixes bypass the standard pipeline but follow a similar process:
+The `Deploy Package to Preview` workflow deploys a release to a 7-day preview channel of the **staging** project (`staging-zksync-dapp-wallet-v2`). It cannot reach production.
+
+**Hotfixes**: Urgent fixes take the same path, without waiting for a scheduled release:
 
 - A PR is created and reviewed.
-- After approval, it is merged and deployed directly to production using a manual trigger.
+- After approval, it is merged and released, and the new release tag goes through the same production workflow and approval.
 
 ---
 
@@ -59,7 +61,7 @@ Once changes in staging are validated:
 |--------------|---------------------------------------|------------------------|-------------|
 | **Preview**  | Temporary environment for PR testing | Automatic on PR open   | 7 days      |
 | **Staging**  | Integration testing and validation   | Automatic on merge     | N/A         |
-| **Production**| Live environment for end users       | Manual trigger         | N/A         |
+| **Production**| Live environment for end users       | Manual trigger from `main`, approved in the `production` environment | N/A |
 
 ---
 
