@@ -130,7 +130,7 @@
           <p v-if="!isCustomNode">
             After an approximately
             <a class="underline underline-offset-2" :href="ZKSYNC_WITHDRAWAL_DELAY" target="_blank"
-              >~5+ hour withdrawal delay</a
+              >~24 hour withdrawal delay</a
             >, return to this portal to claim your funds on Ethereum. Claiming will require paying Ethereum transaction
             fees. You may also choose to use a third-party bridge to withdraw funds, at your own risk.
           </p>
@@ -151,11 +151,11 @@
           class="mb-block-padding-1/2 sm:mb-block-gap"
         >
           <p v-if="withdrawalManualFinalizationRequired">
-            You will be able to claim your withdrawal after an approximate 5+ hour withdrawal delay.
+            You will be able to claim your withdrawal after an approximate 24 hour withdrawal delay.
             <a class="underline underline-offset-2" :href="ZKSYNC_WITHDRAWAL_DELAY" target="_blank">Learn more</a>
           </p>
           <p v-else>
-            You will receive funds after an approximate 5+ hour withdrawal delay.
+            You will receive funds after an approximate 24 hour withdrawal delay.
             <a class="underline underline-offset-2" :href="ZKSYNC_WITHDRAWAL_DELAY" target="_blank">Learn more</a>
           </p>
         </CommonAlert>
@@ -212,7 +212,7 @@
             target="_blank"
             class="ml-auto text-right"
           >
-            6+ hours
+            ~24 hours
           </CommonButtonLabel>
           <CommonButtonLabel v-else-if="type === 'transfer'" as="span" class="ml-auto text-right">
             Almost instant
