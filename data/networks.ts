@@ -27,7 +27,7 @@ export const l1Networks = {
     name: "Ethereum Sepolia Testnet",
     rpcUrls: {
       default: {
-        http: ["https://ethereum-sepolia-rpc.publicnode.com", "https://rpc.sepolia.org"],
+        http: ["https://ethereum-sepolia-rpc.publicnode.com", "https://sepolia.drpc.org"],
       },
     },
   },
