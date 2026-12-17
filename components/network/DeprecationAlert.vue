@@ -31,7 +31,7 @@ const route = useRoute();
 const { eraNetwork } = storeToRefs(useZkSyncProviderStore());
 
 const recommendedNetwork = computed(() => {
-  return chainList.find((chain) => chain.key === "sepolia");
+  return chainList.find((chain) => chain.key === "era-testnet");
 });
 const isAlertVisible = computed(() => {
   return eraNetwork.value.deprecated && recommendedNetwork.value && !isCustomNode;

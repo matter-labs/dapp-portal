@@ -62,7 +62,7 @@ describe("getDepositAllowanceSpender", () => {
     networks = {
       era,
       "ZKsync Gateway": chainList.find((network) => network.key === "gateway")!,
-      "ZKsync Era Sepolia": chainList.find((network) => network.key === "sepolia")!,
+      "ZKsync Era Testnet": chainList.find((network) => network.key === "era-testnet")!,
       "another chain on Ethereum": { ...era, id: 12345, key: "custom-chain", name: "Custom chain" },
       "a network without L1": { ...era, l1Network: undefined },
     };
@@ -80,7 +80,7 @@ describe("getDepositAllowanceSpender", () => {
     expect(getDepositAllowanceSpender(token, SHARED_L1_BRIDGE, networks.era)).toBe(SHARED_L1_BRIDGE);
   });
 
-  it.each(["ZKsync Gateway", "ZKsync Era Sepolia", "another chain on Ethereum", "a network without L1"])(
+  it.each(["ZKsync Gateway", "ZKsync Era Testnet", "another chain on Ethereum", "a network without L1"])(
     "rejects native wstETH on %s, which the Lido bridge does not deposit to",
     (key) => {
       const token = findToken(WSTETH_NATIVE_L2);
@@ -103,7 +103,7 @@ describe("custom bridge withdrawals", () => {
     era = chainList.find((network) => network.key === "mainnet")!;
     networks = {
       "ZKsync Gateway": chainList.find((network) => network.key === "gateway")!,
-      "ZKsync Era Sepolia": chainList.find((network) => network.key === "sepolia")!,
+      "ZKsync Era Testnet": chainList.find((network) => network.key === "era-testnet")!,
       "another chain on Ethereum": { ...era, id: 12345, key: "custom-chain", name: "Custom chain" },
     };
   });
@@ -133,7 +133,7 @@ describe("custom bridge withdrawals", () => {
     expect(isCustomBridgeWithdrawalSupported(unlistedToken, era)).toBe(false);
   });
 
-  it.each(["ZKsync Gateway", "ZKsync Era Sepolia", "another chain on Ethereum"])(
+  it.each(["ZKsync Gateway", "ZKsync Era Testnet", "another chain on Ethereum"])(
     "does not use the Lido bridges on %s",
     (key) => {
       expect(findCustomBridgeTokenForChain(WSTETH_NATIVE_L2, networks[key])).toBeUndefined();

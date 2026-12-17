@@ -101,20 +101,6 @@ const publicChains: ZkSyncNetwork[] = [
     l1Network: l1Networks.mainnet,
   },
   {
-    id: 300,
-    key: "sepolia",
-    name: "ZKsync Era Sepolia",
-    rpcUrl: "https://sepolia.era.zksync.dev",
-    blockExplorerUrl: "https://sepolia-era.zksync.network",
-    blockExplorerApi: "https://block-explorer-api.sepolia.zksync.dev",
-    displaySettings: {
-      onramp: false,
-      showPartnerLinks: true,
-      isTestnet: true,
-    },
-    l1Network: l1Networks.sepolia,
-  },
-  {
     id: 312,
     key: "era-testnet",
     name: "ZKsync Era Testnet",
