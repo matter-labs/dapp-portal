@@ -1,30 +1,79 @@
 name: Deploy Package to Production
+# Start this workflow from `main` and pass the release tag to deploy. The tag's commit must be on
+# `main`. The deploy job runs in the `production` environment (required reviewer, `main` only) and
+# signs in to Google Cloud with a short-lived Workload Identity Federation token. That identity
+# accepts runs on `main` only. There is no stored hosting key.
 "on":
   workflow_dispatch:
     inputs:
       version:
         type: string
-        description: "A release version to deploy, e.g. v1.0.0"
+        description: "Release tag to deploy, e.g. v1.49.0 (its commit must be on main)"
         required: true
-        default: "v1.0.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
 
 jobs:
-  build_and_deploy:
-    name: Build and Deploy
+  verify:
+    name: Verify release tag
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - name: Require a run from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Start production deploys from main (this run is on ${GITHUB_REF})."
+          exit 1
+
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          fetch-tags: true
-          ref: refs/tags/${{ github.event.inputs.version }}
+          persist-credentials: false
+
+      - name: Check that the tag is a release on main
+        id: tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'${VERSION}' is not a release tag (expected vMAJOR.MINOR.PATCH)."
+            exit 1
+          fi
+          if ! sha=$(git rev-parse --verify --quiet "refs/tags/${VERSION}^{commit}"); then
+            echo "::error::Tag ${VERSION} does not exist."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$sha" "$GITHUB_SHA"; then
+            echo "::error::Tag ${VERSION} points to ${sha}, which is not on main."
+            exit 1
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "Deploying ${VERSION} (${sha}) to production." >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The verified commit, not the tag name, so a tag moved after the check is not built.
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: "20"
 
       - name: Install dependencies
         run: |
@@ -42,10 +91,76 @@ jobs:
         run: |
           npm run generate
 
-      - name: Deploy to Production
-        uses: matter-labs/action-hosting-deploy@main
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          repoToken: "${{ secrets.GITHUB_TOKEN }}"
-          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_ZKSYNC_DAPP_WALLET_V2 }}"
-          projectId: zksync-dapp-wallet-v2
-          channelID: live
+          name: portal-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Production
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://portal.zksync.io
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      FIREBASE_TOOLS_VERSION: 15.37.0
+    steps:
+      - name: Check deploy identity settings
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_FIREBASE_DEPLOYER_SERVICE_ACCOUNT }}
+        run: |
+          if [[ -z "$WIF_PROVIDER" || -z "$WIF_SERVICE_ACCOUNT" ]]; then
+            echo "::error::Set GCP_WORKLOAD_IDENTITY_PROVIDER and GCP_FIREBASE_DEPLOYER_SERVICE_ACCOUNT on the production environment."
+            exit 1
+          fi
+
+      - name: Checkout Firebase config of the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            firebase.json
+            .firebaserc
+          sparse-checkout-cone-mode: false
+
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: portal-dist
+          path: dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install Firebase CLI
+        run: |
+          npm install --global "firebase-tools@${FIREBASE_TOOLS_VERSION}"
+          firebase --version
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_FIREBASE_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Deploy to the live channel
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          firebase deploy \
+            --project zksync-dapp-wallet-v2 \
+            --only hosting:web \
+            --non-interactive \
+            --message "${VERSION} (${SHA})"

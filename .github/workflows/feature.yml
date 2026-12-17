@@ -46,10 +46,11 @@ jobs:
           npm run generate
 
       - name: Deploy
-        uses: matter-labs/action-hosting-deploy@main
+        uses: matter-labs/action-hosting-deploy@4d0d0023f1d92b9b7d16dda64b3d7abd2c98974b # main (archived)
         id: deploy
         with:
           repoToken: "${{ secrets.GITHUB_TOKEN }}"
           firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_STAGING_ZKSYNC_DAPP_WALLET_V2 }}"
           projectId: staging-zksync-dapp-wallet-v2
           expires: 7d
+          firebaseToolsVersion: 15.37.0
