@@ -44,22 +44,22 @@
       "redirects": [
         {
           "source": "https://sepolia.staging-portal.zksync.dev/*",
-          "destination": "https://staging-portal.zksync.dev/?network=sepolia",
+          "destination": "https://staging-portal.zksync.dev/?network=era-testnet",
           "type": 301
         },
         {
           "source": "https://sepolia.portal.zksync.io/*",
-          "destination": "https://portal.zksync.io/?network=sepolia",
+          "destination": "https://portal.zksync.io/?network=era-testnet",
           "type": 301
         },
         {
           "source": "https://goerli.staging-portal.zksync.dev/*",
-          "destination": "https://staging-portal.zksync.dev/?network=sepolia",
+          "destination": "https://staging-portal.zksync.dev/?network=era-testnet",
           "type": 301
         },
         {
           "source": "https://goerli.portal.zksync.io/*",
-          "destination": "https://portal.zksync.io/?network=sepolia",
+          "destination": "https://portal.zksync.io/?network=era-testnet",
           "type": 301
         }
       ]

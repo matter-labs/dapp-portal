@@ -1,6 +1,6 @@
 import { useStorage } from "@vueuse/core";
 import { fallback, http } from "@wagmi/core";
-import { type Chain, zksyncSepoliaTestnet } from "@wagmi/core/chains";
+import { type Chain } from "@wagmi/core/chains";
 import { defaultWagmiConfig } from "@web3modal/wagmi";
 import { chainConfig, zksync } from "viem/zksync";
 
@@ -21,7 +21,7 @@ if (!portalRuntimeConfig.walletConnectProjectId) {
 }
 
 const useExistingEraChain = (network: ZkSyncNetwork) => {
-  const existingNetworks = [zksync, zksyncSepoliaTestnet];
+  const existingNetworks = [zksync];
   return existingNetworks.find((existingNetwork) => existingNetwork.id === network.id);
 };
 

@@ -101,20 +101,6 @@ const publicChains: ZkSyncNetwork[] = [
     l1Network: l1Networks.mainnet,
   },
   {
-    id: 300,
-    key: "sepolia",
-    name: "ZKsync Era Sepolia",
-    rpcUrl: "https://sepolia.era.zksync.dev",
-    blockExplorerUrl: "https://sepolia-era.zksync.network",
-    blockExplorerApi: "https://block-explorer-api.sepolia.zksync.dev",
-    displaySettings: {
-      onramp: false,
-      showPartnerLinks: true,
-      isTestnet: true,
-    },
-    l1Network: l1Networks.sepolia,
-  },
-  {
     id: 312,
     key: "era-testnet",
     name: "ZKsync Era Testnet",
@@ -182,40 +168,6 @@ const publicChains: ZkSyncNetwork[] = [
       decimals: 18,
     },
     nativeTokenBridgingOnly: true,
-  },
-  {
-    id: 300,
-    hidden: true,
-    key: "prividium-era-testnet",
-    name: "Prividium Era Testnet",
-    rpcUrl: "https://proxy.era-prividium.zksync.dev/rpc",
-    blockExplorerUrl: "https://block-explorer.era-prividium.zksync.dev",
-    // blockExplorerApi: "https://block-explorer-api.sepolia.zksync.dev",
-    // l1Network: l1Networks.sepolia,
-    displaySettings: {
-      onramp: false,
-      showPartnerLinks: false,
-      isTestnet: true,
-    },
-    isPrividium: true,
-    getTokens: () => [
-      {
-        address: L2_BASE_TOKEN_ADDRESS,
-        l2Address: L2_BASE_TOKEN_ADDRESS,
-        symbol: "ETH",
-        name: "Ether",
-        decimals: 18,
-        iconUrl: "/img/eth.svg",
-      },
-      {
-        address: "0xd12660590f4D07864a6a077E4638F3f2235732A2",
-        l2Address: "0xd12660590f4D07864a6a077E4638F3f2235732A2",
-        symbol: "ZK",
-        name: "ZKsync Token",
-        decimals: 18,
-        iconUrl: "https://s2.coinmarketcap.com/static/img/coins/128x128/24091.png",
-      },
-    ],
   },
 ];
 
