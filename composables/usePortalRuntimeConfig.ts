@@ -9,14 +9,6 @@ export const usePortalRuntimeConfig = () => {
     sentryDSN: runtimeConfig?.sentryDSN || process.env.SENTRY_DSN,
     sentryENV: runtimeConfig?.sentryENV || process.env.SENTRY_ENV,
     screeningApiUrl: runtimeConfig?.screeningApiUrl || process.env.SCREENING_API_URL,
-    analytics: {
-      rudder: runtimeConfig?.analytics?.rudder
-        ? {
-            key: (runtimeConfig.analytics.rudder.key || process.env.RUDDER_KEY)!,
-            dataplaneUrl: (runtimeConfig.analytics.rudder.dataplaneUrl || process.env.DATAPLANE_URL)!,
-          }
-        : undefined,
-    },
     hyperchainsConfig: runtimeConfig?.hyperchainsConfig,
     gitCommitHash: runtimeConfig?.gitCommitHash || process.env.GIT_COMMIT_HASH,
     gitRepoUrl: runtimeConfig?.gitRepoUrl || process.env.GIT_REPO_URL,

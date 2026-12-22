@@ -39,13 +39,6 @@ export default defineNuxtConfig({
         {
           src: "/config.js",
         },
-        process.env.RUDDER_KEY
-          ? {
-              hid: "Rudder-JS",
-              src: "https://cdn.rudderlabs.com/v1.1/rudder-analytics.min.js",
-              defer: true,
-            }
-          : undefined,
       ],
     },
   },
@@ -94,8 +87,6 @@ export default defineNuxtConfig({
         "SENTRY_DSN",
         "SENTRY_ENV",
         "SCREENING_API_URL",
-        "RUDDER_KEY",
-        "DATAPLANE_URL",
         "GIT_COMMIT_HASH",
         "GIT_REPO_URL",
         "ONRAMP_STAGING",

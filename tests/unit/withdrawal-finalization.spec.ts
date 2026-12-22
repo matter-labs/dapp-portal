@@ -49,7 +49,6 @@ const withdrawal = {
 
 const writeContract = vi.fn();
 const waitForTransactionReceipt = vi.fn();
-const trackEvent = vi.fn();
 
 type Replacement = { reason: "repriced" | "cancelled" | "replaced"; hash: Hash };
 // Like viem: when the claim is replaced, it calls onReplaced and resolves with the receipt of the replacement
@@ -68,7 +67,6 @@ const mineClaim = (status: "success" | "reverted", replacement?: Replacement) =>
 
 beforeEach(() => {
   captureException.mockReset();
-  trackEvent.mockReset();
   writeContract.mockReset().mockResolvedValue(CLAIM_HASH);
   waitForTransactionReceipt.mockReset();
 
@@ -77,7 +75,6 @@ beforeEach(() => {
   vi.stubGlobal("storeToRefs", (store: object) => store);
   vi.stubGlobal("retry", retry);
   vi.stubGlobal("formatError", formatError);
-  vi.stubGlobal("trackEvent", trackEvent);
   vi.stubGlobal("useOnboardStore", () => ({
     isCorrectNetworkSet: ref(true),
     account: ref({ address: SENDER }),
@@ -108,7 +105,6 @@ describe("useWithdrawalFinalization commitTransaction", () => {
     expect(finalization.status.value).toBe("done");
     expect(finalization.error.value).toBeUndefined();
     expect(finalization.transactionHash.value).toBe(SPED_UP_HASH);
-    expect(trackEvent).toHaveBeenCalledOnce();
   });
 
   it.each([
@@ -129,7 +125,6 @@ describe("useWithdrawalFinalization commitTransaction", () => {
     expect(finalization.status.value).toBe("not-started");
     expect(finalization.error.value?.message).toBe(message);
     expect(finalization.transactionHash.value).toBeUndefined();
-    expect(trackEvent).not.toHaveBeenCalled();
   });
 });
 
