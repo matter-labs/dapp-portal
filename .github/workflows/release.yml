@@ -102,7 +102,6 @@ jobs:
         uses: matter-labs/action-hosting-deploy@main
         id: deploy
         with:
-          # firebase-tools 16 needs Node 22; these jobs run on Node 20
           firebaseToolsVersion: 15.40.0
           repoToken: "${{ secrets.GITHUB_TOKEN }}"
           firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_STAGING_ZKSYNC_DAPP_WALLET_V2 }}"
