@@ -137,13 +137,6 @@ export declare namespace Api {
 
 declare global {
   interface Window {
-    rudderanalytics?: {
-      load: (key: string, url: string) => void;
-      ready: (callback: () => void) => void;
-      page: () => void;
-      track: (eventName: string, params?: unknown) => void;
-      initialized: boolean;
-    };
     "##runtimeConfig"?: {
       nodeType?: string;
       walletConnectProjectId?: string;
@@ -151,12 +144,6 @@ declare global {
       sentryDSN?: string;
       sentryENV?: string;
       screeningApiUrl?: string;
-      analytics?: {
-        rudder?: {
-          key: string;
-          dataplaneUrl: string;
-        };
-      };
       hyperchainsConfig?: HyperchainsConfig;
       gitCommitHash?: string;
       gitRepoUrl?: string;

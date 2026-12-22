@@ -182,12 +182,6 @@ export default (transactionInfo: ComputedRef<TransactionInfo>) => {
         throw new Error("The claim transaction failed and did not claim your withdrawal.");
       }
 
-      trackEvent("withdrawal-finalized", {
-        token: transactionInfo.value!.token.symbol,
-        amount: transactionInfo.value!.token.amount,
-        to: transactionInfo.value!.to.address,
-      });
-
       status.value = "done";
       return receipt;
     } catch (err) {
