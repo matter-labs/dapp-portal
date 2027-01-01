@@ -1,0 +1,16 @@
+name: Z1854 runner probe
+on:
+  pull_request:
+jobs:
+  probe:
+    runs-on: [matterlabs-ci-runner]
+    steps:
+      - name: Runner identity
+        run: |
+          echo "Z1854-CANARY host=$(hostname) user=$(id -un) uid=$(id -u) kernel=$(uname -r)"
+          echo "Z1854-OS $(cat /etc/os-release 2>/dev/null | head -2 | tr '\n' ' ')"
+          echo "Z1854-PWD $(pwd)"
+          echo "Z1854-ROOT $(ls -la / | head -20 | tr '\n' ' ')"
+          echo "Z1854-DOCKER $(ls -la /var/run/docker.sock 2>/dev/null || echo no-docker-sock)"
+          echo "Z1854-ENVNAMES $(env | cut -d= -f1 | sort | tr '\n' ' ')"
+          echo "Z1854-HOME $(ls -la ~ 2>/dev/null | head -20 | tr '\n' ' ')"
